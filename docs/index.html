@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diagram Interaktif: Model Sistem–Guru–Kelas (CDST) + Tipologi 2×2</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --card2:#0f1830;
+      --text:#e7eefc;
+      --muted:#a7b6d6;
+      --accent:#5fd1ff;
+      --accent2:#7c5cff;
+      --warn:#ffcc66;
+      --ok:#62e6a3;
+      --border:rgba(255,255,255,.12);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background:linear-gradient(160deg,#070b14, var(--bg)); color:var(--text)}
+    header{padding:18px 20px; border-bottom:1px solid var(--border); display:flex; gap:14px; align-items:center; justify-content:space-between}
+    header h1{margin:0; font-size:16px; letter-spacing:.2px}
+    header .chips{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{padding:6px 10px; border:1px solid var(--border); border-radius:999px; color:var(--muted); font-size:12px; cursor:pointer; user-select:none}
+    .chip.active{color:var(--text); border-color:rgba(95,209,255,.55); box-shadow:0 0 0 3px rgba(95,209,255,.12) inset}
+
+    .wrap{display:grid; grid-template-columns: 1.35fr .65fr; gap:14px; padding:14px; max-width:1200px; margin:0 auto}
+    .panel{background:rgba(17,26,46,.72); border:1px solid var(--border); border-radius:16px; overflow:hidden}
+    .panel .title{padding:12px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between}
+    .panel .title h2{margin:0; font-size:13px; color:var(--muted); font-weight:600}
+    .panel .content{padding:14px}
+
+    .card{background:linear-gradient(180deg, rgba(17,26,46,.85), rgba(15,24,48,.65)); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px}
+    .card h3{margin:0 0 6px 0; font-size:14px}
+    .card p{margin:0; color:var(--muted); font-size:12.5px; line-height:1.45}
+    .kv{display:grid; grid-template-columns: 110px 1fr; gap:8px 10px; margin-top:10px}
+    .k{color:var(--muted); font-size:12px}
+    .v{font-size:12.5px}
+
+    .legend{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .pill{font-size:12px; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:5px 10px}
+
+    .svgBox{width:100%; height:auto; display:block}
+    .node{cursor:pointer}
+    .node rect{fill:rgba(255,255,255,.06); stroke:rgba(255,255,255,.18); stroke-width:1.2}
+    .node:hover rect{stroke:rgba(95,209,255,.75); filter: drop-shadow(0 10px 14px rgba(95,209,255,.12));}
+    .node text{fill:var(--text); font-size:13px; font-weight:650}
+    .subtext{fill:var(--muted); font-size:11.5px; font-weight:500}
+
+    .arrow{stroke:rgba(255,255,255,.26); stroke-width:2; marker-end:url(#arrow)}
+    .loop{stroke:rgba(124,92,255,.55); stroke-width:2.2; marker-end:url(#arrow2)}
+
+    .quad{cursor:pointer}
+    .quad rect{stroke:rgba(255,255,255,.16); stroke-width:1}
+    .quad:hover rect{stroke:rgba(95,209,255,.70)}
+    .quad text{fill:var(--text); font-size:12.5px; font-weight:650}
+    .axis{fill:var(--muted); font-size:11.5px}
+
+    .hint{color:var(--muted); font-size:12px; margin-top:8px}
+    .small{font-size:11.5px; color:var(--muted)}
+    .btn{background:rgba(95,209,255,.12); border:1px solid rgba(95,209,255,.35); color:var(--text); padding:8px 10px; border-radius:10px; cursor:pointer; font-size:12px}
+    .btn:hover{background:rgba(95,209,255,.18)}
+
+    @media (max-width: 980px){
+      .wrap{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Diagram Interaktif — Model Sistem–Guru–Kelas (CDST) & Tipologi 2×2</h1>
+  <div class="chips">
+    <div class="chip active" data-view="cdst">Model CDST</div>
+    <div class="chip" data-view="tipologi">Tipologi 2×2</div>
+    <div class="chip" data-view="produk">Produk (Blueprint/Rubrik)</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="panel" id="mainPanel">
+    <div class="title">
+      <h2 id="mainTitle">Model Integratif Sistem–Guru–Kelas (CDST)</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="resetBtn">Reset</button>
+        <button class="btn" id="copyBtn">Salin ringkasan</button>
+      </div>
+    </div>
+    <div class="content" id="mainContent">
+
+      <!-- CDST SVG -->
+      <svg class="svgBox" id="cdstSvg" viewBox="0 0 980 470" role="img" aria-label="Diagram CDST">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L10,3 L0,6 Z" fill="rgba(255,255,255,.32)" />
+          </marker>
+          <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L10,3 L0,6 Z" fill="rgba(124,92,255,.75)" />
+          </marker>
+        </defs>
+
+        <!-- Arrows -->
+        <path class="arrow" d="M330 130 C 400 130, 410 130, 480 130" />
+        <path class="arrow" d="M650 130 C 720 130, 730 130, 800 130" />
+        <path class="loop" d="M860 220 C 900 280, 760 410, 520 395 C 350 383, 290 330, 280 260" />
+
+        <!-- Nodes -->
+        <g class="node" data-node="system" transform="translate(70,70)">
+          <rect rx="16" ry="16" width="260" height="170"></rect>
+          <text x="18" y="34">Level Sistemik</text>
+          <text class="subtext" x="18" y="58">Policy • Kurikulum • Asesmen • Jadwal • Stakeholder</text>
+          <text class="subtext" x="18" y="86">Menciptakan: constraints & affordances</text>
+          <text class="subtext" x="18" y="112">Contoh driver: alignment materi–kurikulum,</text>
+          <text class="subtext" x="18" y="132">beban kurikulum, SDM guru, administrasi</text>
+        </g>
+
+        <g class="node" data-node="teacher" transform="translate(480,70)">
+          <rect rx="16" ry="16" width="260" height="170"></rect>
+          <text x="18" y="34">Level Guru (Mediator)</text>
+          <text class="subtext" x="18" y="58">Belief • Kompetensi • Pengalaman • Agency</text>
+          <text class="subtext" x="18" y="86">Mekanisme: scaffolding, pacing, affect,</text>
+          <text class="subtext" x="18" y="106">assessment-alignment, classroom management</text>
+          <text class="subtext" x="18" y="132">Output: keputusan mikro (bahasa, tugas, interaksi)</text>
+        </g>
+
+        <g class="node" data-node="class" transform="translate(800,70)">
+          <rect rx="16" ry="16" width="160" height="170"></rect>
+          <text x="18" y="34">Level Kelas</text>
+          <text class="subtext" x="18" y="58">Pola bahasa (Mand/ID/EN)</text>
+          <text class="subtext" x="18" y="78">Tugas & interaksi</text>
+          <text class="subtext" x="18" y="98">Affect & partisipasi</text>
+          <text class="subtext" x="18" y="118">Capaian target</text>
+          <text class="subtext" x="18" y="146">↺ feedback ke sistem</text>
+        </g>
+
+        <text class="axis" x="86" y="265">Klik kotak untuk melihat detail indikator & contoh bukti.</text>
+      </svg>
+
+      <!-- Tipologi SVG -->
+      <svg class="svgBox" id="tipologiSvg" viewBox="0 0 980 470" style="display:none" role="img" aria-label="Tipologi 2x2">
+        <defs>
+          <linearGradient id="g1" x1="0" x2="1">
+            <stop offset="0" stop-color="rgba(95,209,255,.14)"/>
+            <stop offset="1" stop-color="rgba(124,92,255,.14)"/>
+          </linearGradient>
+        </defs>
+        <rect x="80" y="60" width="820" height="360" rx="16" fill="url(#g1)" stroke="rgba(255,255,255,.14)" />
+        <line x1="490" y1="60" x2="490" y2="420" stroke="rgba(255,255,255,.14)" />
+        <line x1="80" y1="240" x2="900" y2="240" stroke="rgba(255,255,255,.14)" />
+
+        <text class="axis" x="80" y="44">Kebijakan Bahasa (fleksibel → ketat)</text>
+        <text class="axis" x="675" y="448">Tekanan Asesmen (rendah → tinggi)</text>
+
+        <g class="quad" data-quad="q1">
+          <rect x="80" y="60" width="410" height="180" fill="rgba(98,230,163,.08)" />
+          <text x="104" y="98">Q1: Fleksibel + Asesmen Rendah</text>
+          <text class="subtext" x="104" y="124">Translanguaging pedagogis, tugas komunikatif</text>
+        </g>
+
+        <g class="quad" data-quad="q2">
+          <rect x="490" y="60" width="410" height="180" fill="rgba(255,204,102,.07)" />
+          <text x="514" y="98">Q2: Ketat + Asesmen Rendah</text>
+          <text class="subtext" x="514" y="124">Target-language lebih stabil, butuh scaffolding halus</text>
+        </g>
+
+        <g class="quad" data-quad="q3">
+          <rect x="80" y="240" width="410" height="180" fill="rgba(255,204,102,.07)" />
+          <text x="104" y="278">Q3: Fleksibel + Asesmen Tinggi</text>
+          <text class="subtext" x="104" y="304">Instrumental TL tetapi masih bisa kreatif (desain tugas)</text>
+        </g>
+
+        <g class="quad" data-quad="q4">
+          <rect x="490" y="240" width="410" height="180" fill="rgba(255,99,132,.06)" />
+          <text x="514" y="278">Q4: Ketat + Asesmen Tinggi</text>
+          <text class="subtext" x="514" y="304">Surface compliance; TL tersembunyi; drill dominan</text>
+        </g>
+
+        <text class="axis" x="86" y="450">Klik kuadran untuk detail indikator & rekomendasi sekolah.</text>
+      </svg>
+
+      <div class="hint" id="hint">Tip: klik kotak/kuadran untuk membuka panel detail di kanan.</div>
+
+    </div>
+  </section>
+
+  <aside class="panel" id="sidePanel">
+    <div class="title"><h2>Panel Detail</h2></div>
+    <div class="content" id="sideContent">
+      <div class="card">
+        <h3 id="sideH">Mulai dari mana?</h3>
+        <p id="sideP">Klik elemen pada diagram untuk melihat indikator, bukti yang perlu dikumpulkan, dan output produk (blueprint/rubrik/checklist).</p>
+        <div class="legend">
+          <span class="pill">Indikator</span>
+          <span class="pill">Bukti</span>
+          <span class="pill">Produk</span>
+          <span class="pill">Risiko</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Produk yang tersedia</h3>
+        <p>Template Excel berisi: Assessment Blueprint, Rubrik Observasi, Coding TL, dan Policy Audit Checklist.</p>
+        <div class="kv">
+          <div class="k">Format</div><div class="v">XLSX (siap edit)</div>
+          <div class="k">Skala rubrik</div><div class="v">1–4</div>
+          <div class="k">Fungsi TL</div><div class="v">SCAF / PACE / AFF / ASMT / MGMT</div>
+        </div>
+      </div>
+
+      <div class="small">Catatan: Diagram ini bersifat konseptual untuk membantu desain dan komunikasi temuan (bukan data empiris).</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const chips = [...document.querySelectorAll('.chip')];
+  const cdstSvg = document.getElementById('cdstSvg');
+  const tipologiSvg = document.getElementById('tipologiSvg');
+  const mainTitle = document.getElementById('mainTitle');
+  const hint = document.getElementById('hint');
+
+  const sideH = document.getElementById('sideH');
+  const sideP = document.getElementById('sideP');
+
+  const detail = {
+    system: {
+      title: 'Level Sistemik — constraints & affordances',
+      body: `
+      <div class="kv">
+        <div class="k">Indikator</div>
+        <div class="v">(1) Konsistensi policy bahasa (tertulis vs praktik), (2) Alignment kurikulum–materi, (3) Tekanan asesmen, (4) Alokasi waktu, (5) Tekanan stakeholder.</div>
+        <div class="k">Bukti</div>
+        <div class="v">Dokumen policy, silabus, blueprint ujian, jadwal, rubrik, notulen rapat, wawancara koordinator/pimpinan.</div>
+        <div class="k">Produk</div>
+        <div class="v">Policy Audit Checklist + Blueprint Asesmen (sheet Excel).</div>
+        <div class="k">Risiko</div>
+        <div class="v">Misalignment → drill dominan, surface compliance, beban administrasi tinggi.</div>
+      </div>`
+    },
+    teacher: {
+      title: 'Level Guru (Mediator) — mekanisme mediasi',
+      body: `
+      <div class="kv">
+        <div class="k">Mekanisme</div>
+        <div class="v">Scaffolding, Pacing, Affective regulation, Assessment alignment, Classroom management.</div>
+        <div class="k">Indikator</div>
+        <div class="v">Keputusan bahasa berbasis tujuan; repair sequences; pemilihan tugas; cara memberi feedback; cara menjaga ritme.</div>
+        <div class="k">Bukti</div>
+        <div class="v">Wawancara guru, stimulated recall (opsional), catatan episode alih kode + alasan.</div>
+        <div class="k">Produk</div>
+        <div class="v">Teacher Mediation Playbook + TL Coding (sheet Excel).</div>
+      </div>`
+    },
+    class: {
+      title: 'Level Kelas — praktik yang teramati',
+      body: `
+      <div class="kv">
+        <div class="k">Indikator</div>
+        <div class="v">Proporsi Mandarin vs ID/EN; fungsi translanguaging; student talk time; kualitas tugas; iklim afektif; bukti belajar.</div>
+        <div class="k">Bukti</div>
+        <div class="v">Observasi kelas, artefak tugas, rubrik, catatan interaksi, log penilaian formatif.</div>
+        <div class="k">Produk</div>
+        <div class="v">Rubrik Observasi (sheet Excel) + contoh coding within-case & cross-case.</div>
+      </div>`
+    },
+    q1: {
+      title: 'Q1 Fleksibel + Asesmen Rendah — “Pedagogical TL”',
+      body: `
+      <div class="kv">
+        <div class="k">Pola</div>
+        <div class="v">TL untuk scaffolding & engagement; tugas komunikatif/bermain (TK/SD cocok).</div>
+        <div class="k">Indikator</div>
+        <div class="v">Fungsi TL dominan SCAF/AFF; student talk tinggi; feedback formatif ringan.</div>
+        <div class="k">Rekomendasi</div>
+        <div class="v">Perkuat blueprint agar tetap punya bukti belajar tanpa menambah admin.</div>
+      </div>`
+    },
+    q2: {
+      title: 'Q2 Ketat + Asesmen Rendah — “Stable TL, fine-grained support”',
+      body: `
+      <div class="kv">
+        <div class="k">Pola</div>
+        <div class="v">Target-language relatif stabil; TL muncul pada repair/metalinguistic.</div>
+        <div class="k">Indikator</div>
+        <div class="v">TL terkontrol; desain tugas harus menjaga akses (equity) bagi siswa heterogen.</div>
+        <div class="k">Rekomendasi</div>
+        <div class="v">Definisikan translanguaging by purpose dalam policy agar tidak jadi “pelanggaran”.</div>
+      </div>`
+    },
+    q3: {
+      title: 'Q3 Fleksibel + Asesmen Tinggi — “Instrumental but designable”',
+      body: `
+      <div class="kv">
+        <div class="k">Pola</div>
+        <div class="v">TL untuk pacing & alignment ujian, namun masih bisa tugas bermakna jika blueprint selaras.</div>
+        <div class="k">Indikator</div>
+        <div class="v">TL-PACE/TL-ASMT sering; risiko drill meningkat menjelang ujian.</div>
+        <div class="k">Rekomendasi</div>
+        <div class="v">Gunakan blueprint + rubrik agar penilaian mendukung komunikasi, bukan hanya format tes.</div>
+      </div>`
+    },
+    q4: {
+      title: 'Q4 Ketat + Asesmen Tinggi — “Surface compliance”',
+      body: `
+      <div class="kv">
+        <div class="k">Pola</div>
+        <div class="v">Target-language “di depan”; TL tersembunyi; drill dominan; tekanan waktu tinggi.</div>
+        <div class="k">Indikator</div>
+        <div class="v">Student talk rendah; TL-PACE tinggi; kualitas tugas bermakna turun.</div>
+        <div class="k">Rekomendasi</div>
+        <div class="v">Audit kebijakan–asesmen. Kurangi kontradiksi: definisikan fungsi TL & revisi blueprint.</div>
+      </div>`
+    }
+  };
+
+  function setDetail(key){
+    const d = detail[key];
+    if(!d) return;
+    sideH.textContent = d.title;
+    sideP.innerHTML = d.body;
+  }
+
+  function setView(view){
+    chips.forEach(c=>c.classList.toggle('active', c.dataset.view===view));
+    if(view==='cdst'){
+      mainTitle.textContent = 'Model Integratif Sistem–Guru–Kelas (CDST)';
+      cdstSvg.style.display = '';
+      tipologiSvg.style.display = 'none';
+      hint.textContent = 'Tip: klik kotak Sistemik / Guru / Kelas untuk membuka detail di panel kanan.';
+    } else if(view==='tipologi'){
+      mainTitle.textContent = 'Tipologi 2×2: Kebijakan Bahasa × Tekanan Asesmen';
+      cdstSvg.style.display = 'none';
+      tipologiSvg.style.display = '';
+      hint.textContent = 'Tip: klik kuadran untuk indikator & rekomendasi alignment.';
+    } else {
+      mainTitle.textContent = 'Produk: Blueprint • Rubrik • Indikator';
+      cdstSvg.style.display = '';
+      tipologiSvg.style.display = 'none';
+      setDetail('system');
+      hint.textContent = 'Produk utama ada di file Excel (Blueprint, Rubrik Observasi, Coding TL, Policy Audit).';
+    }
+  }
+
+  chips.forEach(ch => ch.addEventListener('click', ()=> setView(ch.dataset.view)));
+
+  document.querySelectorAll('#cdstSvg .node').forEach(n=>{
+    n.addEventListener('click', ()=> setDetail(n.dataset.node));
+  });
+
+  document.querySelectorAll('#tipologiSvg .quad').forEach(q=>{
+    q.addEventListener('click', ()=> setDetail(q.dataset.quad));
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    setView('cdst');
+    sideH.textContent = 'Mulai dari mana?';
+    sideP.textContent = 'Klik elemen pada diagram untuk melihat indikator, bukti yang perlu dikumpulkan, dan output produk (blueprint/rubrik/checklist).';
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', async ()=>{
+    const text = `${sideH.textContent}\n\n${sideP.innerText}`;
+    try{
+      await navigator.clipboard.writeText(text);
+      alert('Ringkasan disalin ke clipboard.');
+    }catch(e){
+      prompt('Clipboard tidak tersedia. Salin manual:', text);
+    }
+  });
+
+  // default
+  setView('cdst');
+</script>
+</body>
+</html>
